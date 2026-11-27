@@ -1,0 +1,14 @@
+lib/RAG/rag.ts
+  h_b8a9b549099557 2,5-33,35-36,46-52,55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "67f14bd60c669d6af3068ee703fa2a2649d9e003",
+  "prompts": {},
+  "humans": {
+    "h_b8a9b549099557": {
+      "author": "pengbo43 <pengbo43@jd.com>"
+    }
+  }
+}
