@@ -1,0 +1,32 @@
+.gitignore
+  h_b8a9b549099557 44
+  h_b8a9b549099557 43
+lib/RAG/doc/PB.md
+  h_b8a9b549099557 1
+  h_b8a9b549099557 2
+lib/RAG/rag.ts
+  h_b8a9b549099557 1-6,9-13,47,50-51,53-60,62-63,67,71-74,76-203,205-257
+  h_b8a9b549099557 52,61,64-66,68-70,75
+app/api/chat/route.ts
+  h_b8a9b549099557 13-19,31-59,75-82,87-89,99-100
+  h_b8a9b549099557 84,101-102,115
+instrumentation.ts
+  h_b8a9b549099557 1-8
+next.config.ts
+  h_b8a9b549099557 4-5
+package.json
+  h_b8a9b549099557 6-7,19
+yarn.lock
+  h_b8a9b549099557 2217-2224,3364-3371,3621-3625
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "39bf109918bd3dae3cb269bc1f5ebff97b8ef3fe",
+  "prompts": {},
+  "humans": {
+    "h_b8a9b549099557": {
+      "author": "pengbo43 <pengbo43@jd.com>"
+    }
+  }
+}
