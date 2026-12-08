@@ -1,0 +1,45 @@
+{
+  "updatedAt": "2026-12-08T02:47:59.338Z",
+  "items": [
+    {
+      "id": "1",
+      "description": "确认需求边界：会话持久化的存储方案（本地 JSON / Chroma / 外部 DB）、是否支持多用户",
+      "status": "pending"
+    },
+    {
+      "id": "2",
+      "description": "读取 app/api/chat/route.ts 与 lib/utils/compressHistory.ts，理清现有消息流与压缩逻辑",
+      "status": "pending"
+    },
+    {
+      "id": "3",
+      "description": "设计存储层：新建 lib/storage/session.ts，定义 Session/Message 类型与 CRUD 接口",
+      "status": "pending"
+    },
+    {
+      "id": "4",
+      "description": "新增 API 路由 app/api/sessions/route.ts（列表）与 [id]/route.ts（读写）",
+      "status": "pending"
+    },
+    {
+      "id": "5",
+      "description": "在 chat route 中接入持久化：流式结束时落盘消息",
+      "status": "pending"
+    },
+    {
+      "id": "6",
+      "description": "前端改造 app/page.tsx：会话侧边栏、新建/切换/重命名/删除",
+      "status": "pending"
+    },
+    {
+      "id": "7",
+      "description": "处理旧数据兼容与错误兜底（存储失败不影响对话主链路）",
+      "status": "pending"
+    },
+    {
+      "id": "8",
+      "description": "跑 yarn lint + 手动回归：中断流式、超长历史压缩后恢复",
+      "status": "pending"
+    }
+  ]
+}
