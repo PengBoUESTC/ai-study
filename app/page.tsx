@@ -2,13 +2,105 @@
 
 import { useState, type SubmitEvent } from "react";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, type UIMessage } from "ai";
+import { DefaultChatTransport, type ToolUIPart } from "ai";
 import { TypingIndicator } from '@/app/components/TypingIndicator'
-// 从一条消息的 parts 里提取文本（v7 的消息内容从 content 字符串变成了 parts 数组）
-function messageText(message: UIMessage): string {
-  return message.parts
-    .map((part) => (part.type === "text" ? part.text : ""))
-    .join("");
+
+const todoStatuses = {
+  pending: { label: '待办', color: 'bg-gray-100 text-gray-700' },
+  in_progress: { label: '进行中', color: 'bg-blue-50 text-blue-700' },
+  completed: { label: '已完成', color: 'bg-green-50 text-green-700' },
+};
+
+type TodoItem = { id: string; description: string; status: keyof typeof todoStatuses };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isTodoItem(value: unknown): value is TodoItem {
+  return isRecord(value) && typeof value.id === 'string' &&
+    typeof value.description === 'string' &&
+    (value.status === 'pending' || value.status === 'in_progress' || value.status === 'completed');
+}
+
+function todoActionLabel(value: unknown) {
+  switch (value) {
+    case 'create': return '创建任务清单';
+    case 'update': return '更新任务清单';
+    case 'list': return '查看任务清单';
+    default: return '任务清单';
+  }
+}
+
+function TodoListCard({ part, isStreaming }: { part: ToolUIPart; isStreaming: boolean }) {
+  const output = part.state === 'output-available' && !part.preliminary ? part.output : undefined;
+  const inputAction = part.state !== 'input-streaming' && isRecord(part.input) ? part.input.action : undefined;
+  const title = todoActionLabel(isRecord(output) && output.success === true ? output.action : inputAction);
+  let label = '未收到结果';
+  let detail: string | undefined;
+  let items: TodoItem[] | undefined;
+
+  switch (part.state) {
+    case 'input-streaming':
+      if (isStreaming) label = '正在准备参数';
+      break;
+    case 'input-available':
+      if (isStreaming) label = '正在执行';
+      break;
+    case 'approval-requested':
+      label = '等待审批';
+      break;
+    case 'approval-responded':
+      if (!part.approval.approved) label = '执行未获批准';
+      else if (isStreaming) label = '正在执行';
+      break;
+    case 'output-denied':
+      label = '执行未获批准';
+      break;
+    case 'output-error':
+      label = '工具执行出错';
+      detail = part.errorText || '未提供错误详情。';
+      break;
+    case 'output-available':
+      if (part.preliminary) {
+        if (isStreaming) label = '正在执行';
+      } else if (isRecord(output) && output.success === false) {
+        label = '操作失败';
+        detail = typeof output.error === 'string' && output.error ? output.error : '未提供失败原因。';
+      } else if (isRecord(output) && output.success === true && Array.isArray(output.items) && output.items.every(isTodoItem)) {
+        label = '操作成功';
+        items = output.items;
+      } else {
+        label = '无法读取任务清单';
+        detail = '工具返回的任务清单格式不正确。';
+      }
+      break;
+}
+
+  return (
+    <div className="my-1 min-w-0 rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-900">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="font-medium">{title}</span>
+        <span role="status" className={detail ? 'text-red-700' : 'text-gray-600'}>{label}</span>
+      </div>
+      {detail && <p className="mt-2 wrap-anywhere text-red-700">{detail}</p>}
+      {items && (items.length === 0 ? (
+        <p className="mt-2 text-gray-600">当前任务清单为空。</p>
+      ) : (
+        <ul className="mt-2 space-y-2 border-t border-gray-100 pt-2">
+          {items.map((item) => {
+            const { label, color } = todoStatuses[item.status];
+            return (
+              <li key={item.id} className="flex items-start gap-2">
+                <span className={`shrink-0 rounded px-2 py-0.5 text-xs ${color}`}>{label}</span>
+                <span className="min-w-0 wrap-anywhere">{item.description}</span>
+              </li>
+            );
+          })}
+        </ul>
+      ))}
+    </div>
+  );
 }
 
 export default function ChatPage() {
@@ -50,18 +142,51 @@ export default function ChatPage() {
         {messages.map((message) => (
           <div
             key={message.id}
-            className={`flex ${
-              message.role === "user" ? "justify-end" : "justify-start"
-            }`}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
-              className={`max-w-[80%] rounded-lg px-4 py-2 ${
-                message.role === "user"
-                  ? "bg-blue-500 text-white"
-                  : "bg-gray-100 text-gray-900"
+              className={`max-w-lg p-3 rounded-lg ${
+                message.role === 'user' ? 'bg-blue-500 text-white' : 'bg-gray-100'
               }`}
             >
-              {TypingIndicator({ content: messageText(message), isStreaming: true })}
+              {message.parts.map((part, i) => {
+                console.log('message part', part)
+                if (part.type === 'text') {
+                  return <TypingIndicator key={i} content={part.text} isStreaming={true} />;
+                }
+
+                if (part.type === 'tool-todoList') {
+                  return (
+                    <TodoListCard
+                      key={part.toolCallId}
+                      part={part}
+                      isStreaming={status === 'streaming' && message.id === messages.at(-1)?.id}
+                    />
+                  );
+                }
+
+                if (part.type === 'dynamic-tool') {
+                  return (
+                    <div key={i} className="text-sm text-blue-600 border-l-2 border-blue-200 pl-2 my-1">
+                      <span className="font-medium">行动：</span>
+                      <code className="bg-blue-50 px-1 rounded">{part.toolName}</code>
+                      {' '}{JSON.stringify(part.input)}
+                      {part.state === 'output-available' && (
+                        <div className="text-green-600">结果：{JSON.stringify(part.output)}</div>
+                      )}
+                    </div>
+                  );
+                }
+                // reasoning 仅在使用推理模型（如 deepseek-reasoner）时才会出现
+                // if (part.type === 'reasoning' && showThoughts) {
+                //   return (
+                //     <div key={i} className="text-sm text-purple-600 border-l-2 border-purple-200 pl-2 my-1">
+                //       <span className="font-medium">思考：</span>{part.text}
+                //     </div>
+                //   );
+                // }
+                return null;
+              })}
             </div>
           </div>
         ))}

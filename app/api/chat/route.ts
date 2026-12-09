@@ -108,21 +108,21 @@ export async function POST(req: Request) {
       },
     });
 
-    console.log('\n--- Agent 执行轨迹 ---');
-    for (const step of await result.steps) {
-      if (step.toolCalls?.length) {
-        for (const call of step.toolCalls) {
-          console.log(`🔧 调用工具: ${call.toolName}(${JSON.stringify(call.input)})`);
-        }
-      }
-      if (step.toolResults?.length) {
-        for (const res of step.toolResults) {
-          console.log(`📋 工具结果: ${JSON.stringify(res.output).slice(0, 100)}...`);
-        }
-      }
-    }
+    // console.log('\n--- Agent 执行轨迹 ---');
+    // for (const step of await result.steps) {
+    //   if (step.toolCalls?.length) {
+    //     for (const call of step.toolCalls) {
+    //       console.log(`🔧 调用工具: ${call.toolName}(${JSON.stringify(call.input)})`);
+    //     }
+    //   }
+    //   if (step.toolResults?.length) {
+    //     for (const res of step.toolResults) {
+    //       console.log(`📋 工具结果: ${JSON.stringify(res.output).slice(0, 100)}...`);
+    //     }
+    //   }
+    // }
     
-    console.log(`\n🤖 最终回答: ${result.text}`);
+    // console.log(`\n🤖 最终回答: ${result.text}`);
   
     return createUIMessageStreamResponse({
       stream: toUIMessageStream({ stream: result.stream }),
