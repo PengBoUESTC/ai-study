@@ -42,3 +42,5 @@ next-env.d.ts
 .vscode
 .joycode
 /chroma_data
+/.ai-assistant/plan.json
+/.ai-assistant/.plan-*.tmp

@@ -6,7 +6,7 @@ import { fileReadTool } from '@/lib/tools/file-read'
 import { fileWriteTool } from '@/lib/tools/file-write'
 import { shellExecTool } from '@/lib/tools/shell-exec'
 import { codeSearchTool } from '@/lib/tools/code-search'
-import { todoListTool } from '@/lib/tools/todo-list'
+import { agentPlanTool } from '@/lib/tools/agent-plan'
 
 import { selectModel, extractRoutingText, resolveModel } from './modelRoute'
 import { compressHistory } from "@/lib/utils/compressHistory";
@@ -92,9 +92,10 @@ export async function POST(req: Request) {
         writeFile: fileWriteTool(),
         execCommand: shellExecTool(),
         codeSearch: codeSearchTool(),
-        todoList: todoListTool()
+        agentPlan: agentPlanTool(),
       },
-      stopWhen: isStepCount(5),
+      // 为保存计划、分步执行、更新进度和最终回复留出调用轮次。
+      stopWhen: isStepCount(10),
       maxOutputTokens: 2000,
       messages: compressedMessages,
       onError() {
