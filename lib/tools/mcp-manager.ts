@@ -18,6 +18,9 @@ export const getMcpBase = () => {
 }
 export class McpManager {
   private clients: Map<string, Client> = new Map();
+  private connectStatus: Map<string, 'connecting' | 'connected' | 'disconnected' | 'error'> = new Map();
+  private configs: Map<string, McpServerConfig> = new Map();
+
   allTools: ToolSet = {}
 
   async connect(config: McpServerConfig) {
@@ -31,7 +34,12 @@ export class McpManager {
       args: config.args,
       env: config.env
     })
+    // 缓存启动配置（同名重连时覆盖更新），断开后仍保留以便快速重连
+    this.configs.set(config.name, config)
+
+    this.connectStatus.set(config.name, 'connecting')
     await client.connect(stdio)
+    this.connectStatus.set(config.name, 'connected')
 
     this.clients.set(config.name, client)
     console.log(`已连接 MCP Server: ${config.name}`);
@@ -39,15 +47,28 @@ export class McpManager {
     return client
   }
 
+  getConnectStatus() {
+    return this.connectStatus
+  }
+
+  getConfigs() {
+    return this.configs
+  }
+
   disconnect(name: string) {
     const client = this.clients.get(name)
+    if (!client) return
     client?.close()
     this.clients.delete(name)
+    this.connectStatus.set(name, 'disconnected')
+    // 保留 configs 中的启动配置，便于断开后快速重连
     console.log(`已断开 MCP Server: ${name}`);
   }
 
   async getAllTools() {
     for(const [serverName, client] of this.clients) {
+      if (this.connectStatus.get(serverName) !== 'connected') return
+
       const { tools: curTools } = await client.listTools()
       for(const curTool of curTools) {
         const toolsName = `${serverName}_${curTool.name}`
@@ -80,3 +101,5 @@ export const callTool = async (client: Client, toolName: string, args: Record<st
 
   return result
 }
+
+export const mcpManager = new McpManager()

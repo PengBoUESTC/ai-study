@@ -5,10 +5,13 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { TypingIndicator } from '@/app/components/TypingIndicator'
 import { AgentPlanCard } from '@/app/components/AgentPlanCard'
+import { McpManager } from '@/app/components/McpManager'
 
 export default function ChatPage() {
   // v7 的 useChat 不再提供 input / handleInputChange，输入框自己用 useState 管理
   const [input, setInput] = useState("");
+  // MCP 管理面板显隐（底部按钮控制）
+  const [showMcpPanel, setShowMcpPanel] = useState(false);
 
   const {
     messages,    // 消息列表 UIMessage[]
@@ -39,7 +42,9 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="flex flex-col h-screen max-w-2xl mx-auto">
+    <div className="flex h-screen p-4">
+      {/* 聊天区 */}
+      <div className="flex flex-col flex-1 min-w-0 max-w-2xl mx-auto">
       {/* 消息列表 */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((message) => (
@@ -121,6 +126,29 @@ export default function ChatPage() {
           </button>
         )}
       </form>
+
+      {/* MCP 管理面板：底部按钮控制显隐，展示时位于输入区下方 */}
+      {showMcpPanel && (
+        <div className="border-t p-4 max-h-72 overflow-y-auto">
+          <McpManager />
+        </div>
+      )}
+
+      {/* 底部 MCP 管理切换按钮 */}
+      <div className="border-t p-3 flex justify-center">
+        <button
+          type="button"
+          onClick={() => setShowMcpPanel((prev) => !prev)}
+          className={`px-4 py-1.5 rounded-lg text-sm border ${
+            showMcpPanel
+              ? "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              : "bg-blue-500 text-white border-blue-500 hover:bg-blue-600"
+          }`}
+        >
+          {showMcpPanel ? "收起 MCP 管理" : "MCP 管理"}
+        </button>
+      </div>
+      </div>
     </div>
   );
 }

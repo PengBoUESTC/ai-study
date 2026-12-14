@@ -11,7 +11,7 @@ import { agentPlanTool } from '@/lib/tools/agent-plan'
 import { selectModel, extractRoutingText, resolveModel } from './modelRoute'
 import { compressHistory } from "@/lib/utils/compressHistory";
 import { searchKnowledge } from '@/lib/RAG/rag'
-import { getMcpBase, McpManager } from '@/lib/tools/mcp-manager' 
+import { getMcpBase, mcpManager } from '@/lib/tools/mcp-manager' 
 
 export const runtime = 'nodejs'
 
@@ -58,14 +58,9 @@ async function retrieveReference(query: string, requestSignal: AbortSignal): Pro
   }
 }
 
-const mcpManager = new McpManager()
-
-mcpManager.connect({
-  name: 'mcp-note',
-  command: 'node',
-  args: [`${getMcpBase()}/mcp-note.js`],
+mcpManager.getAllTools().then(tools => {
+  console.log('mcp tools :: ', tools)
 })
-mcpManager.getAllTools()
 
 export async function POST(req: Request) {
   try {
