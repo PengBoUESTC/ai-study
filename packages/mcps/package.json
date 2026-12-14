@@ -1,0 +1,23 @@
+{
+  "name": "@ai-assistant/mcp-note",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP note server (notes-manager) extracted from lib/mcp/mcp-note.ts",
+  "main": "dist/mcp-note.js",
+  "bin": {
+    "mcp-note": "dist/mcp-note.js"
+  },
+  "types": "dist/mcp-note.d.ts",
+  "scripts": {
+    "build": "yarn clean && tsc -p tsconfig.json",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "typescript": "^5"
+  }
+}

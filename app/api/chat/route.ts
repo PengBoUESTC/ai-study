@@ -11,6 +11,7 @@ import { agentPlanTool } from '@/lib/tools/agent-plan'
 import { selectModel, extractRoutingText, resolveModel } from './modelRoute'
 import { compressHistory } from "@/lib/utils/compressHistory";
 import { searchKnowledge } from '@/lib/RAG/rag'
+import { getMcpBase, McpManager } from '@/lib/tools/mcp-manager' 
 
 export const runtime = 'nodejs'
 
@@ -57,6 +58,15 @@ async function retrieveReference(query: string, requestSignal: AbortSignal): Pro
   }
 }
 
+const mcpManager = new McpManager()
+
+mcpManager.connect({
+  name: 'mcp-note',
+  command: 'node',
+  args: [`${getMcpBase()}/mcp-note.js`],
+})
+mcpManager.getAllTools()
+
 export async function POST(req: Request) {
   try {
     const body = await req.json(); // 客户端 useChat 发来的是 UI 消息（含 parts）
@@ -93,6 +103,7 @@ export async function POST(req: Request) {
         execCommand: shellExecTool(),
         codeSearch: codeSearchTool(),
         agentPlan: agentPlanTool(),
+        ...mcpManager.allTools
       },
       // 为保存计划、分步执行、更新进度和最终回复留出调用轮次。
       stopWhen: isStepCount(10),
